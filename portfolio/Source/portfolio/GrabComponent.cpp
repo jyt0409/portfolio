@@ -2,6 +2,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/Controller.h"
 #include "Engine/World.h"
+#include "Camera/CameraComponent.h"
 
 UGrabComponent::UGrabComponent()
 {
@@ -10,13 +11,13 @@ UGrabComponent::UGrabComponent()
 
 bool UGrabComponent::GetViewPoint(FVector& OutLocation, FRotator& OutRotation) const
 {
-	const APawn* Pawn = Cast<APawn>(GetOwner());
-	if (Pawn == nullptr || Pawn->GetController() == nullptr)
+	const UCameraComponent* Camera = nullptr;
+	if (GetOwner())
 	{
-		return false;
+		Camera = GetOwner()->FindComponentByClass<UCameraComponent>();
 	}
-
-	Pawn->GetController()->GetPlayerViewPoint(OutLocation, OutRotation);
+	OutLocation = Camera->GetComponentLocation();
+	OutRotation = Camera->GetComponentRotation();
 	return true;
 }
 

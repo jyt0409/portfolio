@@ -6,7 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Camera/CameraActor.h"
 #include "TimerManager.h"
-
+#include "Engine/World.h"
+#include "Engine/Engine.h"
 
 ASwitch::ASwitch()
 {
@@ -46,14 +47,18 @@ void ASwitch::OnPlayerEnter(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 		return;
 	}
 
-	// Only react to the player
+	// react to the player or to an object 
 	APawn* Pawn = Cast<APawn>(OtherActor);
-	if (Pawn == nullptr || !Pawn->IsPlayerControlled())
+	const bool bIsPlayer = Pawn && Pawn->IsPlayerControlled();
+	const bool bIsPhysicsObject = OtherComp && OtherComp->IsSimulatingPhysics();
+	if (!bIsPlayer&&!bIsPhysicsObject)
 	{
 		return;
 	}
 
 	bPressed = true;
+
+
 	// Change the look of the switch so the player knows it was pressed
 	if (PressedMaterial)
 	{
@@ -68,17 +73,17 @@ void ASwitch::OnPlayerEnter(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 			Target->NotifySwitchOn(this);
 		}
 	}
-	if (FocusCamera)
+	
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (FocusCamera && PC && PC->GetPawn())
 	{
-		APlayerController* PC = Cast<APlayerController>(Pawn->GetController());
-		if (PC)
-		{
-			FocusingController = PC;
-			Pawn->DisableInput(PC);
-			PC->SetViewTargetWithBlend(FocusCamera, BlendTime);
-			GetWorldTimerManager().SetTimer(FocusTimerHandle, this, &ASwitch::EndFocus, FocusTime, false);
-		}
+		FocusingController = PC;
+
+		PC->GetPawn()->DisableInput(PC);
+		PC->SetViewTargetWithBlend(FocusCamera, BlendTime);
+		GetWorldTimerManager().SetTimer(FocusTimerHandle, this, &ASwitch::EndFocus, FocusTime, false);
 	}
+		
 }
 	void ASwitch::EndFocus()
 	{
