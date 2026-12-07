@@ -10,6 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "portfolio.h"
 #include "GrabComponent.h"
+#include "InteractableBase.h"
 
 
 AportfolioCharacter::AportfolioCharacter()
@@ -64,6 +65,8 @@ void AportfolioCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AportfolioCharacter::LookInput);
 		//Grabing
 		EnhancedInputComponent->BindAction(GrabAction, ETriggerEvent::Started, this, &AportfolioCharacter::GrabInput);
+		//Interacting
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AportfolioCharacter::InteractInput);
 	}
 	else
 	{
@@ -97,6 +100,15 @@ void AportfolioCharacter::GrabInput()
 	if (GrabComponent)
 	{
 		GrabComponent->ToggleGrab();
+	}
+}
+
+void AportfolioCharacter::InteractInput()
+{
+	AInteractableBase* Target = AInteractableBase::FindInView(this);
+	if (Target)
+	{
+		Target->Interact();
 	}
 }
 

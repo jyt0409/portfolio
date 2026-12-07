@@ -57,6 +57,10 @@ protected:
 	/** Grab Input Action */
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* GrabAction;
+
+	/** Interact Input Action */
+	UPROPERTY(EditAnywhere,Category="Input")
+	UInputAction* InteractAction;
 	
 public:
 	AportfolioCharacter();
@@ -71,6 +75,9 @@ protected:
 
 	/** Called from Input Actions for grab input */
 	void GrabInput();
+
+	/** Called from Input Actions for Interact input */
+	void InteractInput();
 
 	/** Handles aim inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
